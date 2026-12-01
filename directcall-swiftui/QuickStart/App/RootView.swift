@@ -34,8 +34,7 @@ struct RootView: View {
             guard let request = StartCallRequest(userActivity: userActivity) else { return }
             Task {
                 do {
-                    // The app may have just launched and not be signed in yet.
-                    try await auth.authenticateIfNeeded()
+                    // The app may have just launched and not be signed in yet. `Dialer` signs in first.
                     try await Dialer.dial(calleeId: request.calleeId, isVideoCall: request.isVideoCall)
                 } catch {
                     errorMessage = "Couldn't retrieve a recent call.\n\(error.localizedDescription)"

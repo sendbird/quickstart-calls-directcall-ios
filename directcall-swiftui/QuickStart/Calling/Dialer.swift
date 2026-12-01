@@ -11,6 +11,9 @@ import SendBirdCalls
 @MainActor
 enum Dialer {
     static func dial(calleeId: String, isVideoCall: Bool) async throws {
+        // Sign in again if auto sign-in failed without the network, or if the app has just launched from Recents.
+        try await AuthService.shared.authenticateIfNeeded()
+
         let callOptions = CallOptions(isAudioEnabled: true, isVideoEnabled: isVideoCall, useFrontCamera: true)
         let params = DialParams(calleeId: calleeId, isVideoCall: isVideoCall, callOptions: callOptions, customItems: [:])
 

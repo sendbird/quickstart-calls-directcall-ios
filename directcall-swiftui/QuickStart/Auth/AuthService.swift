@@ -15,35 +15,68 @@ import SendBirdCalls
 final class AuthService {
     static let shared = AuthService()
 
-    /// The stored credential. It is set before auto sign-in finishes so that the main screen shows right away,
-    /// and is cleared when auto sign-in fails.
+    /// The stored credential. It is set before auto sign-in finishes so that the main screen shows right away.
+    /// It is cleared when auto sign-in fails, unless the failure is a network error.
     private(set) var currentCredential: Credential?
     var isSignedIn: Bool { currentCredential != nil }
 
     private let store: CredentialStore
+    private let authenticateUser: (Credential) async throws -> Credential
+    private let hasSignedInUser: () -> Bool
+    /// The sign-in with the stored credential in progress. Auto sign-in and `authenticateIfNeeded()` share it,
+    /// so that the app doesn't sign in twice, for example when the user answers before auto sign-in finishes.
+    private var storedCredentialSignIn: Task<Void, Error>?
 
-    init(store: CredentialStore = CredentialStore()) {
+    /// - Parameters:
+    ///   - authenticateUser: Signs in to Sendbird Calls and returns the credential with the user's profile.
+    ///     Tests replace it.
+    ///   - hasSignedInUser: Whether Sendbird Calls has a signed-in user. Tests replace it.
+    init(
+        store: CredentialStore = CredentialStore(),
+        authenticateUser: @escaping (Credential) async throws -> Credential = AuthService.authenticateWithSendbird,
+        hasSignedInUser: @escaping () -> Bool = { SendBirdCall.currentUser != nil }
+    ) {
         self.store = store
+        self.authenticateUser = authenticateUser
+        self.hasSignedInUser = hasSignedInUser
         self.currentCredential = store.credential
     }
 
     /// Signs in again with the stored credential when the app launches.
     func autoSignIn() async throws {
-        guard let credential = store.credential else { throw CredentialError.empty }
         do {
-            try await authenticate(with: credential)
+            try await signInWithStoredCredential()
         } catch {
-            signOutLocally()
+            // Keep the credential when Sendbird server couldn't be reached, for example when a VoIP push launched
+            // the app before the network is ready. `authenticateIfNeeded()` signs in again when the user answers.
+            if !Self.isNetworkError(error) {
+                signOutLocally()
+            }
             throw error
         }
     }
 
     /// Signs in with the stored credential only when Sendbird Calls has no signed-in user,
     /// for example when a VoIP push launched the app and the user answers on the CallKit screen.
+    /// If auto sign-in is still in progress, waits for it instead of signing in again.
     func authenticateIfNeeded() async throws {
-        guard SendBirdCall.currentUser == nil else { return }
-        guard let credential = store.credential else { throw CredentialError.empty }
-        try await authenticate(with: credential)
+        guard storedCredentialSignIn != nil || !hasSignedInUser() else { return }
+        try await signInWithStoredCredential()
+    }
+
+    /// Whether Sendbird Calls failed because it couldn't reach Sendbird server, not because the server rejected
+    /// the credential. `SBCError` is an `NSError` whose code is the raw value of its `errorCode`.
+    nonisolated static func isNetworkError(_ error: Error) -> Bool {
+        switch SBCError.ErrorCode(rawValue: (error as NSError).code) {
+        case .requestFailed,
+             .websocketConnectionNotOpened,
+             .websocketConnectionFailed,
+             .noResponseDueToTimeout,
+             .requestFailedDueToWebsocketConnectionLost:
+            return true
+        default:
+            return false
+        }
     }
 
     func signIn(_ credential: Credential) async throws {
@@ -90,7 +123,25 @@ final class AuthService {
 
     // MARK: - Sendbird Calls
 
+    private func signInWithStoredCredential() async throws {
+        if let storedCredentialSignIn {
+            return try await storedCredentialSignIn.value
+        }
+        guard let credential = store.credential else { throw CredentialError.empty }
+        let signIn = Task { try await self.authenticate(with: credential) }
+        storedCredentialSignIn = signIn
+        defer { storedCredentialSignIn = nil }
+        try await signIn.value
+    }
+
     private func authenticate(with credential: Credential) async throws {
+        let signedIn = try await authenticateUser(credential)
+        store.credential = signedIn
+        currentCredential = signedIn
+    }
+
+    /// Signs in to Sendbird Calls, and returns the credential with the signed-in user's nickname and profile.
+    static func authenticateWithSendbird(_ credential: Credential) async throws -> Credential {
         // An app can use only one Sendbird application at a time. Configure it again when it differs.
         if SendBirdCall.appId != credential.appId {
             SendBirdCall.configure(appId: credential.appId)
@@ -107,15 +158,13 @@ final class AuthService {
             }
         }
 
-        let signedIn = Credential(
+        return Credential(
             appId: credential.appId,
             userId: user.userId,
             accessToken: credential.accessToken,
             nickname: user.nickname,
             profileURL: user.profileURL
         )
-        store.credential = signedIn
-        currentCredential = signedIn
     }
 
     private func registerVoIPPush(token: Data?) async throws {
