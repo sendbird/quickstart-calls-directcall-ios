@@ -22,7 +22,7 @@ Find out more about Sendbird Calls for iOS on [Calls for iOS doc](https://sendbi
 
 ## Configure guest login
 
-Create or select a Calls-enabled test application in the [Sendbird Dashboard](https://dashboard.sendbird.com). For SwiftUI, you can enter an access token on the sign-in screen. For UIKit, you can use a QR code that includes an access token. If you use a token, skip this section.
+Create or select a Calls-enabled test application in the [Sendbird Dashboard](https://dashboard.sendbird.com). For SwiftUI, you can enter an access token on the sign-in screen. For UIKit, choose **Sign in with ID** and enter your application ID, user ID, and access token, or scan a QR code that includes the token. Neither option requires a code change. If you use a token, skip the rest of this section.
 
 **Guest login is off by default for new Sendbird applications.** Enable it only for a test application when signing in without a token. Never enable it in production for this sample.
 

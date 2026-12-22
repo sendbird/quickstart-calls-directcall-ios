@@ -116,17 +116,24 @@ If you would like to try the sample app specifically fit to your usage, you can 
 
 ### Specify the Application ID
 
-For QR sign-in, leave the App ID configuration in [AppDelegate.swift](QuickStart/AppDelegate.swift) commented out. If the QR code includes an access token, leave guest login disabled.
+By default, you can sign in without editing [AppDelegate.swift](QuickStart/AppDelegate.swift). If you have an access token, leave guest login disabled and use either option.
 
-For manual sign-in, uncomment the following three lines in `application(_:didFinishLaunchingWithOptions:)` and replace `YOUR_APP_ID` with your test App ID.
+- **Sign in with ID** — Enter your **Application ID** and **User ID**. Paste the access token for that user into **Access token (optional)** and tap **Sign in**.
+- **Sign in with QR code** — Scan a QR code that includes your access token.
+
+If a user ID has already been issued a token, you must provide a valid token for that ID even when guest login is enabled.
+
+To sign in without a token, [enable guest login for your test application](../README.md#configure-guest-login) and use a user ID that has never been issued a token.
+
+#### Optional: Set a fixed App ID
+
+To show a sign-in screen that asks only for a user ID, uncomment these three lines in `application(_:didFinishLaunchingWithOptions:)` in `AppDelegate.swift` and replace `YOUR_APP_ID` with your test App ID. This screen always signs in without a token, so it requires guest login.
 
 ```swift
 let appId = "YOUR_APP_ID"
 SendBirdCall.configure(appId: appId)
 UserDefaults.standard.designatedAppId = appId
 ```
-
-Manual sign-in uses only a user ID. [Enable guest login for your test application](../README.md#configure-guest-login) before signing in. New applications disable it by default.
 
 ### Install and run the sample app
 
