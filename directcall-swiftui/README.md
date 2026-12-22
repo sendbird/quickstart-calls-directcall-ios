@@ -51,6 +51,8 @@ VoIP pushes deliver incoming calls even when the app is in the background or not
 
 ### Sign in
 
+If you sign in with an access token, leave guest login disabled. To sign in with only a user ID, [enable guest login for your test application](../README.md#configure-guest-login). New applications disable it by default.
+
 The app asks for the Sendbird application ID and a user ID when it starts. Choose one of the following:
 
 - **Sign in with QR code**: Scan a user-specific QR code generated in Calls studio on the Sendbird Dashboard.

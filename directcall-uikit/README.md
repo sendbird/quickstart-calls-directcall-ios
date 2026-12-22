@@ -116,14 +116,18 @@ If you would like to try the sample app specifically fit to your usage, you can 
 
 ### Specify the Application ID
 
-As shown below, the `SendBirdCall` instance must be initiated when a sample client app is launched. To initialize the sample with your Sendbird application, go to the Sendbird dashboard, create a Sendbird application, and then specify the `APP_ID` inside the sample app’s source code. 
+For QR sign-in, leave the App ID configuration in [AppDelegate.swift](QuickStart/AppDelegate.swift) commented out. If the QR code includes an access token, leave guest login disabled.
 
-In the source code, find the `application(_:didFinishLaunchingWithOptions:)` method from `AppDelegate.swift`. Replace `SAMPLE_APP_ID` with `APP_ID` of your Sendbird application created earlier.
- 
+For manual sign-in, uncomment the following three lines in `application(_:didFinishLaunchingWithOptions:)` and replace `YOUR_APP_ID` with your test App ID.
+
 ```swift
-SendBirdCall.configure(appId: "SAMPLE_APP_ID")
+let appId = "YOUR_APP_ID"
+SendBirdCall.configure(appId: appId)
+UserDefaults.standard.designatedAppId = appId
 ```
- 
+
+Manual sign-in uses only a user ID. [Enable guest login for your test application](../README.md#configure-guest-login) before signing in. New applications disable it by default.
+
 ### Install and run the sample app
 
 1. Open `QuickStart.xcodeproj` in this folder with Xcode. Xcode resolves the `SendBirdCalls` package automatically through Swift Package Manager.
