@@ -32,6 +32,8 @@ class SignInManuallyViewController: UIViewController {
             self.presentErrorAlert(message: "Please enter valid user ID")
             return
         }
+        // A new Sendbird application requires the user's access token. In production, get it from your own server,
+        // which issues it with the Platform API. Never put a Platform API token in the app.
         let accessToken = self.accessTokenTextField.text
         
         let pendingCredential = Credential(appID: appId,

@@ -50,6 +50,8 @@ struct ManualSignInView: View {
     private func submit() {
         let appId = appId.trimmingCharacters(in: .whitespacesAndNewlines)
         let userId = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        // A new Sendbird application requires the user's access token. In production, get it from your own server,
+        // which issues it with the Platform API. Never put a Platform API token in the app.
         let accessToken = accessToken.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !appId.isEmpty else {
             errorMessage = "Please enter valid app ID"
