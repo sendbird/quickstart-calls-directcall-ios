@@ -56,10 +56,12 @@ struct OutlinedButtonStyle: ButtonStyle {
 struct InputField: View {
     let placeholder: String
     @Binding var text: String
+    /// Hides the text, for an access token.
+    var isSecure = false
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        TextField(placeholder, text: $text)
+        field
             .font(.system(size: 17))
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
@@ -68,6 +70,15 @@ struct InputField: View {
             .frame(height: 56)
             .background(Theme.fieldBackground, in: RoundedRectangle(cornerRadius: 4))
             .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.purple, lineWidth: isFocused ? 1 : 0))
+    }
+
+    @ViewBuilder private var field: some View {
+        if isSecure {
+            SecureField(placeholder, text: $text)
+                .textContentType(.oneTimeCode) // Keeps iOS from offering to save the token as a password.
+        } else {
+            TextField(placeholder, text: $text)
+        }
     }
 }
 

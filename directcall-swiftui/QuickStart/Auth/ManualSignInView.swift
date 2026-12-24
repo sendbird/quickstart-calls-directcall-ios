@@ -22,7 +22,7 @@ struct ManualSignInView: View {
             VStack(spacing: 16) {
                 InputField(placeholder: "Application ID", text: $appId)
                 InputField(placeholder: "User ID", text: $userId)
-                InputField(placeholder: "Access token (optional)", text: $accessToken)
+                InputField(placeholder: "Access token (optional)", text: $accessToken, isSecure: true)
                 Button("Sign in") { submit() }
                     .buttonStyle(FilledButtonStyle())
                     .padding(.top, 16)

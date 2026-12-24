@@ -15,6 +15,7 @@ class SignInViewController: UIViewController, UITextFieldDelegate {
     
     // ID
     @IBOutlet weak var userIdTextField: UITextField!
+    @IBOutlet weak var accessTokenTextField: UITextField!
     
     // SignIn
     @IBOutlet weak var signInButton: UIButton!
@@ -33,6 +34,7 @@ class SignInViewController: UIViewController, UITextFieldDelegate {
         super.viewDidLoad()
         
         self.userIdTextField.delegate = self
+        self.accessTokenTextField.delegate = self
         
         NotificationCenter.observeKeyboard(showAction: #selector(keyboardWillShow(_:)),
                                            hideAction: #selector(keyboardWillHide(_:)),
@@ -51,13 +53,14 @@ extension SignInViewController {
             self.presentErrorAlert(message: CredentialErrors.noUserID.localizedDescription)
             return
         }
+        let token = self.accessTokenTextField.text?.collapsed
         self.updateButtonUI()
         self.indicator.startLoading(on: self.view)
-        self.signIn(with: userId)
+        self.signIn(with: userId, accessToken: token)
     }
     
-    func signIn(with userID: String) {
-        let authParams = AuthenticateParams(userId: userID, accessToken: nil)
+    func signIn(with userID: String, accessToken: String?) {
+        let authParams = AuthenticateParams(userId: userID, accessToken: accessToken)
         
         SendBirdCall.authenticate(with: authParams) { (user, error) in
             
@@ -76,7 +79,7 @@ extension SignInViewController {
             }
             
             // create credential object with updated information
-            let credential = Credential(accessToken: nil)
+            let credential = Credential(accessToken: accessToken)
             let credentialManager = CredentialManager.shared
             credentialManager.updateCredential(credential)
             
