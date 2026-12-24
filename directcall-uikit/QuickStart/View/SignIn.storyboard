@@ -194,7 +194,7 @@
                                     <constraint firstAttribute="height" constant="56" id="Fpc-MV-shT"/>
                                 </constraints>
                                 <fontDescription key="fontDescription" type="system" pointSize="17"/>
-                                <textInputTraits key="textInputTraits"/>
+                                <textInputTraits key="textInputTraits" secureTextEntry="YES"/>
                                 <userDefinedRuntimeAttributes>
                                     <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">
                                         <real key="value" value="4"/>
@@ -407,6 +407,28 @@
                                     <userDefinedRuntimeAttribute type="boolean" keyPath="isPaddingEnabled" value="YES"/>
                                 </userDefinedRuntimeAttributes>
                             </textField>
+                            <textField opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="Access token (optional)" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="Tkn-Ac-Fld">
+                                <rect key="frame" x="24" y="353" width="366" height="56"/>
+                                <color key="backgroundColor" red="0.94117647059999998" green="0.94117647059999998" blue="0.94117647059999998" alpha="1" colorSpace="calibratedRGB"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="56" id="Tkn-Hg-Cst"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <textInputTraits key="textInputTraits" autocorrectionType="no" spellCheckingType="no" secureTextEntry="YES" textContentType="one-time-code"/>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">
+                                        <real key="value" value="4"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="color" keyPath="borderColor">
+                                        <color key="value" red="0.4823529412" green="0.32549019610000002" blue="0.93725490199999995" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="padding">
+                                        <real key="value" value="16"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="boolean" keyPath="isPadding" value="YES"/>
+                                    <userDefinedRuntimeAttribute type="boolean" keyPath="isPaddingEnabled" value="YES"/>
+                                </userDefinedRuntimeAttributes>
+                            </textField>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Quickstart 1.0.0   SDK 1.0.0" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="wN9-Sb-7kA">
                                 <rect key="frame" x="40" y="830" width="334" height="16"/>
                                 <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
@@ -414,7 +436,7 @@
                                 <nil key="highlightedColor"/>
                             </label>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Efq-Zb-YBa">
-                                <rect key="frame" x="24" y="353" width="366" height="60"/>
+                                <rect key="frame" x="24" y="425" width="366" height="60"/>
                                 <color key="backgroundColor" red="0.4823529412" green="0.32549019610000002" blue="0.93725490199999995" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="60" id="xGB-IE-fnO"/>
@@ -462,7 +484,10 @@
                             <constraint firstItem="wN9-Sb-7kA" firstAttribute="leading" secondItem="LFa-jv-GNZ" secondAttribute="leading" constant="40" id="a4T-bT-a03"/>
                             <constraint firstItem="LFa-jv-GNZ" firstAttribute="trailing" secondItem="mxR-JI-nlE" secondAttribute="trailing" constant="24" id="b0H-tl-psn"/>
                             <constraint firstItem="LFa-jv-GNZ" firstAttribute="bottom" secondItem="wN9-Sb-7kA" secondAttribute="bottom" constant="16" id="dZ4-zP-V8Z"/>
-                            <constraint firstItem="Efq-Zb-YBa" firstAttribute="top" secondItem="mxR-JI-nlE" secondAttribute="bottom" constant="16" id="pv9-2z-w8j"/>
+                            <constraint firstItem="Efq-Zb-YBa" firstAttribute="top" secondItem="Tkn-Ac-Fld" secondAttribute="bottom" constant="16" id="pv9-2z-w8j"/>
+                            <constraint firstItem="Tkn-Ac-Fld" firstAttribute="top" secondItem="mxR-JI-nlE" secondAttribute="bottom" constant="16" id="Tkn-Tp-Usr"/>
+                            <constraint firstItem="Tkn-Ac-Fld" firstAttribute="leading" secondItem="mxR-JI-nlE" secondAttribute="leading" id="Tkn-Ld-Usr"/>
+                            <constraint firstItem="Tkn-Ac-Fld" firstAttribute="trailing" secondItem="mxR-JI-nlE" secondAttribute="trailing" id="Tkn-Tr-Usr"/>
                             <constraint firstItem="mxR-JI-nlE" firstAttribute="top" secondItem="rDL-k3-6Sr" secondAttribute="bottom" constant="40" id="qxO-NG-42C"/>
                             <constraint firstItem="mxR-JI-nlE" firstAttribute="leading" secondItem="LFa-jv-GNZ" secondAttribute="leading" constant="24" id="szq-e4-D13"/>
                             <constraint firstItem="GwZ-Pa-2hA" firstAttribute="centerX" secondItem="LFa-jv-GNZ" secondAttribute="centerX" id="ycO-rN-HXt"/>
@@ -472,6 +497,7 @@
                         <outlet property="logoImageView" destination="GwZ-Pa-2hA" id="74S-qF-dmh"/>
                         <outlet property="mainLabel" destination="rDL-k3-6Sr" id="12B-Cq-GQ2"/>
                         <outlet property="signInButton" destination="Efq-Zb-YBa" id="OJO-1x-tmm"/>
+                        <outlet property="accessTokenTextField" destination="Tkn-Ac-Fld" id="Tkn-Ot-Lnk"/>
                         <outlet property="userIdTextField" destination="mxR-JI-nlE" id="4vY-88-3K2"/>
                         <outlet property="versionLabel" destination="wN9-Sb-7kA" id="kAk-c7-JWu"/>
                     </connections>

@@ -20,21 +20,25 @@ Both apps use the same bundle identifier, `com.sendbird.calls.quickstart`, so th
 
 Find out more about Sendbird Calls for iOS on [Calls for iOS doc](https://sendbird.com/docs/calls/v1/ios/getting-started/about-calls-sdk). If you need any help in resolving any issues or have questions, visit [our community](https://community.sendbird.com).
 
-## Configure guest login
+## Configure your application
 
-Create or select a Calls-enabled test application in the [Sendbird Dashboard](https://dashboard.sendbird.com). For SwiftUI, you can enter an access token on the sign-in screen. For UIKit, choose **Sign in with ID** and enter your application ID, user ID, and access token, or scan a QR code that includes the token. Neither option requires a code change. If you use a token, skip the rest of this section.
+Create or select a Calls-enabled test application in the [Sendbird Dashboard](https://dashboard.sendbird.com). You enter its App ID on the sign-in screen, so you don't need to change the code.
 
-**Guest login is off by default for new Sendbird applications.** Enable it only for a test application when signing in without a token. Never enable it in production for this sample.
+You don't need to change any security setting. Keep **Access token permission** on **Deny login**, which is the default for new applications. The sample signs in with an access token.
 
-| Setting | Default | For sign-in without a token |
-| --- | --- | --- |
-| Access token permission | Deny login | Read & Write |
+### 1. Create two test users
 
-Use a test user ID that has never been issued an access or session token. Users who have been issued a token still need one to sign in.
+Create `sample-alice` and `sample-bob` with an access token each, in one of these ways. An access token works like a password: keep it out of your code, Git, and chats.
 
-### Option 1. Use the Sendbird CLI
+**Sendbird Dashboard** — Select your application in the [Sendbird Dashboard](https://dashboard.sendbird.com), go to **Users**, and click **Create user+**. Enter the user ID and a nickname, select **Issue access token**, and click **Create**. Copy the access token of each user.
 
-Use a verified Sendbird account and [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart) 0.7.0 or later. CLI 0.7.0 requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x).
+**Claude Code or Codex** — With the [Sendbird Client Plugin](#build-with-claude-code-or-codex) and the Sendbird CLI plugin installed, ask:
+
+```text
+In test app `YOUR_APP_ID`, create `sample-alice` and `sample-bob`. For existing users, ask before issuing new tokens. Save each access token to a separate private file outside this repository and tell me the paths. Keep tokens out of chat and Git. Leave the code and app settings unchanged.
+```
+
+**Sendbird CLI** — Use a verified Sendbird account and [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart) 0.7.0 or later. CLI 0.7.0 requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x).
 
 ```sh
 npm install -g @sendbird/cli@latest
@@ -43,25 +47,33 @@ sendbird org list
 sendbird app list
 ```
 
-Replace `YOUR_ORG_ID` and `YOUR_APP_ID` below with your organization ID and the same test App ID you used in the sample. Check both IDs before running any command. If an AI assistant is helping, it should explain which settings it needs to change and ask for your approval first.
-
-To preview the change, replace `--yes` with `--dry-run`.
+Replace `YOUR_ORG_ID` and `YOUR_APP_ID` with the IDs from the lists, and run both commands. Each one saves the new user, including the access token, to a new private file.
 
 ```sh
-sendbird app auth-policy set --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --guest-user-policy 0 --yes
+sendbird chat user create --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --user-id sample-alice --nickname sample-alice --issue-access-token true --secret-output ~/sample-alice.json --yes
+sendbird chat user create --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --user-id sample-bob --nickname sample-bob --issue-access-token true --secret-output ~/sample-bob.json --yes
 ```
 
-### Option 2. Use the Sendbird Dashboard
+The token is the `access_token` value in each file. Delete the files when you finish testing.
 
-Select your test application in the [Sendbird Dashboard](https://dashboard.sendbird.com) and go to **Settings > Application > Security**. Under **Access token permission**, select **Read & Write** and click **Save**.
+### 2. Sign in
 
-### After testing
+Sign in as `sample-alice` with its token on one simulator or device, and as `sample-bob` with its token on another. Then call the other user ID.
 
-Restore the previous access token permission. To return to the default, select **Deny login** and click **Save**, or run this command for the same test application.
+- **SwiftUI**: Choose **Sign in manually** and enter the App ID, the user ID, and the access token.
+- **UIKit**: Choose **Sign in with ID** and enter the same values.
+- A QR code from Calls studio in the Dashboard also works if it includes the access token.
 
-```sh
-sendbird app auth-policy set --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --guest-user-policy 2 --yes
-```
+Both samples store the token on the device so that they can receive calls after a restart, and delete it when you sign out.
+
+### In production
+
+Your app gets the access token from your own server. The server checks who the user is and issues the token with the [Platform API](https://sendbird.com/docs/chat/platform-api/v3/user/creating-users/create-a-user). Never put a Platform API token in the app.
+
+### If something doesn't work
+
+- **Sign-in fails**: Check that the access token belongs to that user ID and that both are from the application whose App ID you use. A user ID without a token can't sign in while **Access token permission** is **Deny login**.
+- **The CLI can't save the token**: `--secret-output` writes only to a new file. Use a path that doesn't exist yet.
 
 ## Build with Claude Code or Codex
 

@@ -51,12 +51,12 @@ VoIP pushes deliver incoming calls even when the app is in the background or not
 
 ### Sign in
 
-If you sign in with an access token, leave guest login disabled. To sign in with only a user ID, [enable guest login for your test application](../README.md#configure-guest-login). New applications disable it by default.
+Sign in with a user ID and its access token. New applications reject a sign-in without a token. To create test users with tokens, see [Configure your application](../README.md#configure-your-application).
 
 The app asks for the Sendbird application ID and a user ID when it starts. Choose one of the following:
 
 - **Sign in with QR code**: Scan a user-specific QR code generated in Calls studio on the Sendbird Dashboard.
-- **Sign in manually**: Enter the application ID, the user ID, and an access token if your application requires one.
+- **Sign in manually**: Enter the application ID, the user ID, and the access token of that user.
 - **Open a URL**: Open `sendbird://<base64 encoded JSON>` on the device. The JSON has the same fields as the QR code: `app_id`, `user_id`, and `access_token`.
 
 To always use your own application ID, call `SendBirdCall.configure(appId:)` in `application(_:didFinishLaunchingWithOptions:)` of `AppDelegate.swift`.
