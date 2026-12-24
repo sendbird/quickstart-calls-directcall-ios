@@ -53,6 +53,8 @@ extension SignInViewController {
             self.presentErrorAlert(message: CredentialErrors.noUserID.localizedDescription)
             return
         }
+        // A new Sendbird application requires the user's access token. In production, get it from your own server,
+        // which issues it with the Platform API. Never put a Platform API token in the app.
         let token = self.accessTokenTextField.text?.collapsed
         self.updateButtonUI()
         self.indicator.startLoading(on: self.view)
